@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>سكانر</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{font-family:'Cairo',sans-serif;background:#0d0d14;color:#fff;min-height:100vh;display:flex;flex-direction:column;overflow-x:hidden;}
+
+/* ── TOP BAR ── */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:#0d0d14;border-bottom:1px solid rgba(255,255,255,0.07);position:sticky;top:0;z-index:50;}
+.app-title{font-size:20px;font-weight:900;background:linear-gradient(90deg,#4f8ef7,#a78bf7);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.count-badge{background:linear-gradient(135deg,#4f8ef7,#a78bf7);color:#fff;font-size:12px;font-weight:700;padding:4px 10px;border-radius:20px;display:none;}
+
+/* ── CAMERA VIEW ── */
+.cam-section{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;}
+.cam-box{width:100%;max-width:420px;aspect-ratio:3/4;border-radius:24px;overflow:hidden;background:#111;position:relative;border:2px solid rgba(79,142,247,0.3);}
+#video{width:100%;height:100%;object-fit:cover;display:none;}
+.cam-idle{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#111;}
+.cam-idle .big-icon{width:80px;height:80px;border-radius:50%;background:rgba(79,142,247,0.15);border:2px solid rgba(79,142,247,0.3);display:flex;align-items:center;justify-content:center;}
+.cam-idle p{font-size:16px;color:#666;font-weight:600;}
+
+/* corners */
+.corners{position:absolute;inset:0;pointer-events:none;display:none;}
+.corners.show{display:block;}
+.c{position:absolute;width:30px;height:30px;border-color:#4f8ef7;border-style:solid;}
+.c.tl{top:10px;right:10px;border-width:3px 0 0 3px;border-radius:0 0 0 8px;}
+.c.tr{top:10px;left:10px;border-width:3px 3px 0 0;border-radius:0 8px 0 0;}
+.c.bl{bottom:10px;right:10px;border-width:0 0 3px 3px;border-radius:8px 0 0 0;}
+.c.br{bottom:10px;left:10px;border-width:0 3px 3px 0;border-radius:0 0 8px 0;}
+.scan-line{position:absolute;left:14px;right:14px;height:2px;background:linear-gradient(90deg,transparent,#4f8ef7,transparent);box-shadow:0 0 8px #4f8ef7;animation:scan 2s ease-in-out infinite;display:none;}
+.scan-line.show{display:block;}
+@keyframes scan{0%{top:12%;opacity:1;}50%{top:82%;opacity:0.7;}100%{top:12%;opacity:1;}}
+
+/* ── BIG SHOOT BUTTON ── */
+.shoot-wrap{display:flex;justify-content:center;padding:20px 0 10px;}
+.shoot-btn{width:88px;height:88px;border-radius:50%;border:5px solid rgba(255,255,255,0.15);background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform 0.15s;position:relative;}
+.shoot-btn:active{transform:scale(0.9);}
+.shoot-btn::before{content:'';position:absolute;width:66px;height:66px;border-radius:50%;background:linear-gradient(135deg,#4f8ef7,#a78bf7);box-shadow:0 0 24px rgba(79,142,247,0.6);}
+.shoot-btn:disabled::before{background:#333;box-shadow:none;}
+.shoot-btn:disabled{opacity:0.4;cursor:default;}
+.shoot-label{text-align:center;font-size:13px;color:#666;padding-bottom:8px;font-weight:600;}
+
+/* ── START/STOP BTN ── */
+.main-btn{width:calc(100% - 32px);margin:0 16px;padding:16px;border-radius:16px;border:none;font-size:17px;font-family:'Cairo',sans-serif;font-weight:700;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;justify-content:center;gap:10px;}
+.main-btn.start{background:linear-gradient(135deg,#4f8ef7,#a78bf7);color:#fff;box-shadow:0 4px 20px rgba(79,142,247,0.4);}
+.main-btn.stop{background:rgba(247,91,91,0.15);color:#f75b5b;border:1px solid rgba(247,91,91,0.3);}
+.main-btn:active{transform:scale(0.97);}
+
+/* ── DOCS SECTION ── */
+.docs-section{padding:16px;}
+.docs-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.docs-title{font-size:17px;font-weight:700;}
+.clear-btn{padding:6px 14px;border-radius:20px;border:1px solid rgba(247,91,91,0.4);background:rgba(247,91,91,0.1);color:#f75b5b;font-size:13px;font-family:'Cairo',sans-serif;font-weight:700;cursor:pointer;}
+.clear-btn:active{transform:scale(0.95);}
+
+.docs-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.doc-card{background:#1a1a26;border:1px solid rgba(255,255,255,0.07);border-radius:16px;overflow:hidden;position:relative;cursor:pointer;transition:transform 0.15s;}
+.doc-card:active{transform:scale(0.97);}
+.doc-img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;}
+.doc-footer{padding:8px 10px;display:flex;align-items:center;justify-content:space-between;}
+.doc-num{font-size:12px;font-weight:700;color:#aaa;}
+.dl-btn{width:28px;height:28px;border-radius:8px;background:rgba(79,142,247,0.2);border:1px solid rgba(79,142,247,0.4);color:#4f8ef7;font-size:14px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all 0.15s;}
+.dl-btn:active{transform:scale(0.9);}
+.del-dot{position:absolute;top:6px;left:6px;width:26px;height:26px;border-radius:50%;background:rgba(247,91,91,0.85);color:#fff;font-size:14px;display:flex;align-items:center;justify-content:center;cursor:pointer;}
+.del-dot:active{transform:scale(0.9);}
+
+/* ── PDF BTN ── */
+.pdf-btn{width:calc(100% - 32px);margin:4px 16px 24px;padding:15px;border-radius:16px;border:none;background:linear-gradient(135deg,#2dd4a0,#1aa880);color:#fff;font-size:16px;font-family:'Cairo',sans-serif;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 4px 20px rgba(45,212,160,0.3);transition:all 0.2s;display:none;}
+.pdf-btn:active{transform:scale(0.97);}
+
+/* ── EMPTY ── */
+.empty{text-align:center;padding:32px 16px;color:#444;}
+.empty svg{margin-bottom:10px;opacity:0.3;}
+.empty p{font-size:14px;line-height:1.7;}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(80px);background:#2dd4a0;color:#fff;padding:12px 24px;border-radius:40px;font-size:14px;font-weight:700;font-family:'Cairo',sans-serif;z-index:999;transition:transform 0.3s cubic-bezier(0.34,1.56,0.64,1);white-space:nowrap;pointer-events:none;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+
+/* ── FLASH ── */
+.flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:200;transition:opacity 0.1s;}
+.flash.go{opacity:1;}
+
+canvas{display:none;}
+</style>
+</head>
+<body>
+
+<!-- Top bar -->
+<div class="topbar">
+  <div class="app-title">📄 سكانر نجوى</div>
+  <div class="count-badge" id="badge">0 ورقة</div>
+</div>
+
+<!-- Camera -->
+<div class="cam-section">
+  <div class="cam-box" id="cam-box">
+    <video id="video" autoplay playsinline muted></video>
+    <div class="cam-idle" id="cam-idle">
+      <div class="big-icon">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#4f8ef7" stroke-width="2" stroke-linecap="round">
+          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+          <circle cx="12" cy="13" r="4"/>
+        </svg>
+      </div>
+      <p>اضغط "افتح الكاميرا"</p>
+    </div>
+    <div class="corners" id="corners">
+      <div class="c tl"></div><div class="c tr"></div>
+      <div class="c bl"></div><div class="c br"></div>
+    </div>
+    <div class="scan-line" id="scan-line"></div>
+  </div>
+</div>
+
+<!-- Start button -->
+<button class="main-btn start" id="main-btn" onclick="toggleCam()">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+  افتح الكاميرا
+</button>
+
+<!-- Shoot button -->
+<div class="shoot-wrap">
+  <button class="shoot-btn" id="shoot-btn" onclick="shoot()" disabled title="صوّر"></button>
+</div>
+<div class="shoot-label" id="shoot-label">وجّه الكاميرا على الورقة ثم اضغط</div>
+
+<!-- Docs -->
+<div class="docs-section" id="docs-section" style="display:none;">
+  <div class="docs-header">
+    <div class="docs-title">الأوراق المسكنة</div>
+    <button class="clear-btn" onclick="clearAll()">🗑 مسح الكل</button>
+  </div>
+  <div class="docs-grid" id="docs-grid"></div>
+</div>
+
+<!-- PDF export -->
+<button class="pdf-btn" id="pdf-btn" onclick="exportPDF()">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7,10 12,15 17,10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+  تحميل الكل PDF
+</button>
+
+<!-- Hidden canvas -->
+<canvas id="canvas"></canvas>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Flash -->
+<div class="flash" id="flash"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+let stream=null, camOn=false, docs=[], num=1;
+const video=document.getElementById('video');
+const canvas=document.getElementById('canvas');
+const ctx=canvas.getContext('2d');
+
+async function toggleCam(){
+  camOn ? stopCam() : await startCam();
+}
+
+async function startCam(){
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({
+      video:{facingMode:{ideal:'environment'},width:{ideal:2560},height:{ideal:1920}}
+    });
+    video.srcObject=stream;
+    video.style.display='block';
+    document.getElementById('cam-idle').style.display='none';
+    document.getElementById('corners').classList.add('show');
+    document.getElementById('scan-line').classList.add('show');
+    document.getElementById('main-btn').innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg> أغلق الكاميرا';
+    document.getElementById('main-btn').className='main-btn stop';
+    document.getElementById('shoot-btn').disabled=false;
+    document.getElementById('shoot-label').style.color='#4f8ef7';
+    camOn=true;
+  }catch(e){
+    toast('⚠ اسمح للمتصفح باستخدام الكاميرا','#f75b5b');
+  }
+}
+
+function stopCam(){
+  if(stream) stream.getTracks().forEach(t=>t.stop());
+  video.style.display='none';
+  video.srcObject=null;
+  document.getElementById('cam-idle').style.display='flex';
+  document.getElementById('corners').classList.remove('show');
+  document.getElementById('scan-line').classList.remove('show');
+  document.getElementById('main-btn').innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg> افتح الكاميرا';
+  document.getElementById('main-btn').className='main-btn start';
+  document.getElementById('shoot-btn').disabled=true;
+  document.getElementById('shoot-label').style.color='#666';
+  camOn=false; stream=null;
+}
+
+function shoot(){
+  if(!camOn||!video.videoWidth) return;
+  // flash effect
+  const fl=document.getElementById('flash');
+  fl.classList.add('go');
+  setTimeout(()=>fl.classList.remove('go'),150);
+
+  canvas.width=video.videoWidth;
+  canvas.height=video.videoHeight;
+  ctx.drawImage(video,0,0);
+
+  // auto enhance
+  let id=ctx.getImageData(0,0,canvas.width,canvas.height);
+  enhance(id.data);
+  ctx.putImageData(id,0,0);
+
+  const dataUrl=canvas.toDataURL('image/jpeg',0.93);
+  docs.unshift({dataUrl,num:num++,w:canvas.width,h:canvas.height});
+  updateUI();
+  toast('✓ تم حفظ الورقة');
+}
+
+function enhance(d){
+  // white balance
+  let sR=0,sG=0,sB=0,n=d.length/4;
+  for(let i=0;i<d.length;i+=4){sR+=d[i];sG+=d[i+1];sB+=d[i+2];}
+  let g=(sR+sG+sB)/(3*n);
+  let rS=g/Math.max(sR/n,1),gS=g/Math.max(sG/n,1),bS=g/Math.max(sB/n,1);
+  // contrast factor
+  let f=(259*(60+255))/(255*(259-60));
+  for(let i=0;i<d.length;i+=4){
+    let r=d[i]*rS, gr=d[i+1]*gS, b=d[i+2]*bS;
+    let lum=0.299*r+0.587*gr+0.114*b;
+    // brighten background
+    if(lum>160){let pct=(lum-160)/95*0.65;r+=(255-r)*pct;gr+=(255-gr)*pct;b+=(255-b)*pct;}
+    // contrast
+    r=f*(r-128)+128+10; gr=f*(gr-128)+128+10; b=f*(b-128)+128+10;
+    d[i]=Math.max(0,Math.min(255,r));
+    d[i+1]=Math.max(0,Math.min(255,gr));
+    d[i+2]=Math.max(0,Math.min(255,b));
+  }
+}
+
+function updateUI(){
+  const n=docs.length;
+  // badge
+  const badge=document.getElementById('badge');
+  badge.style.display=n>0?'block':'none';
+  badge.textContent=n+' ورقة';
+  // pdf btn
+  document.getElementById('pdf-btn').style.display=n>0?'flex':'none';
+  // docs section
+  document.getElementById('docs-section').style.display=n>0?'block':'none';
+  // grid
+  const grid=document.getElementById('docs-grid');
+  grid.innerHTML=docs.map((d,i)=>`
+    <div class="doc-card">
+      <img class="doc-img" src="${d.dataUrl}">
+      <div class="doc-footer">
+        <span class="doc-num">ورقة ${d.num}</span>
+        <div class="dl-btn" onclick="dlOne(${i})">⬇</div>
+      </div>
+      <div class="del-dot" onclick="delDoc(${i})">✕</div>
+    </div>
+  `).join('');
+}
+
+function dlOne(i){
+  const d=docs[i];
+  if(!window.jspdf){toast('يلزم اتصال إنترنت للتحميل','#f75b5b');return;}
+  const {jsPDF}=window.jspdf;
+  const pdf=new jsPDF({orientation:d.w>d.h?'l':'p',unit:'px',format:[d.w,d.h]});
+  pdf.addImage(d.dataUrl,'JPEG',0,0,d.w,d.h,undefined,'FAST');
+  pdf.save('ورقة-'+d.num+'.pdf');
+}
+
+function exportPDF(){
+  if(!docs.length||!window.jspdf){toast('يلزم اتصال إنترنت للتحميل','#f75b5b');return;}
+  const {jsPDF}=window.jspdf;
+  const pdf=new jsPDF({orientation:'p',unit:'px',format:'a4'});
+  const pw=595,ph=842;
+  docs.forEach((d,i)=>{
+    if(i>0) pdf.addPage();
+    let r=Math.min(pw/d.w,ph/d.h);
+    let nw=d.w*r,nh=d.h*r;
+    pdf.addImage(d.dataUrl,'JPEG',(pw-nw)/2,(ph-nh)/2,nw,nh,undefined,'FAST');
+  });
+  pdf.save('مستندات-نجوى.pdf');
+  toast('✓ تم تحميل الملف');
+}
+
+function delDoc(i){
+  docs.splice(i,1);
+  updateUI();
+}
+
+function clearAll(){
+  if(confirm('حذف كل الأوراق؟')){docs=[];num=1;updateUI();}
+}
+
+function toast(msg,color){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.style.background=color||'#2dd4a0';
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+</script>
+</body>
+</html>
